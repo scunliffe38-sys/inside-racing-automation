@@ -77,6 +77,20 @@ export async function readSheet(blob) {
     .map(m => unescapeXml([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join('')));
   files.__shared = shared;
 
+  // Bold per cell, as Excel shows it: a rich-text string is bold when every
+  // run carrying text is bold; otherwise the cell style's font decides.
+  const sharedBold = [...text('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => {
+    const runs = [...m[1].matchAll(/<r>([\s\S]*?)<\/r>/g)]
+      .filter(r => /<t[^>]*>[\s\S]*?\S[\s\S]*?<\/t>/.test(r[1]));
+    if (!runs.length) return null;
+    return runs.every(r => /<b\s*\/>|<b\s+val="(1|true)"\s*\/>/.test((r[1].match(/<rPr>([\s\S]*?)<\/rPr>/) || [])[1] || ''));
+  });
+  const styles = text('xl/styles.xml');
+  const boldFont = [...((styles.match(/<fonts[\s\S]*?<\/fonts>/) || [''])[0]).matchAll(/<font\b[^>]*\/>|<font\b[^>]*>[\s\S]*?<\/font>/g)]
+    .map(f => /<b\s*\/>|<b\s+val="(1|true)"\s*\/>/.test(f[0]));
+  const xfBold = [...((styles.match(/<cellXfs[\s\S]*?<\/cellXfs>/) || [''])[0]).matchAll(/<xf\b[^>]*>/g)]
+    .map(f => !!boldFont[+((f[0].match(/fontId="(\d+)"/) || [])[1] || 0)]);
+
   const sheetName = Object.keys(files).find(n => /^xl\/worksheets\/sheet1\.xml$/.test(n))
     || Object.keys(files).find(n => /^xl\/worksheets\/.+\.xml$/.test(n));
   const sheet = text(sheetName);
@@ -84,6 +98,7 @@ export async function readSheet(blob) {
   const rows = [];
   for (const m of sheet.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
     const cells = {};
+    const bold = {};
     for (const tag of m[1].match(CELL) || []) {
       const c = parseCell(tag);
       if (!c.ref) continue;
@@ -94,7 +109,12 @@ export async function readSheet(blob) {
       else if (c.type === 's') value = shared[+v] ?? '';
       else if (v !== undefined) value = unescapeXml(v);
       cells[colOf(c.ref)] = String(value).trim();
+      const runBold = c.type === 's' && v !== undefined ? sharedBold[+v] : null;
+      bold[colOf(c.ref)] = runBold !== null && runBold !== undefined
+        ? runBold
+        : !!xfBold[+((tag.match(/^<c\b[^>]*?\bs="(\d+)"/) || [])[1] || 0)];
     }
+    Object.defineProperty(cells, '__bold', { value: bold, enumerable: false });
     if (Object.values(cells).some(v => v !== '')) rows.push(cells);
   }
   return rows;

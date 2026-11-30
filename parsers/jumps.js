@@ -107,7 +107,10 @@ export async function loadJumpsProgram(url, edition) {
     const races = CLASSES.map(c => ({
       id: c.id,
       desc: distance(r[c.desc]),
-      prize: money(r[c.prize])
+      prize: money(r[c.prize]),
+      // bold follows the workbook cell by cell; feature races are set bold there
+      db: !!(r.__bold || {})[c.desc],
+      pb: !!(r.__bold || {})[c.prize]
     })).filter(x => x.desc || x.prize);
 
     const dateCell = String(r.A || '').trim();
@@ -117,7 +120,7 @@ export async function loadJumpsProgram(url, edition) {
     if (!dateCell && !venue) {
       const prev = all[all.length - 1];
       if (!prev) { warnings.push('Jumps Program: a row with no date or venue at the top of the sheet — ' + line + '.'); return; }
-      races.forEach(x => prev.cells[x.id].push({ desc: x.desc, prize: x.prize }));
+      races.forEach(x => prev.cells[x.id].push({ desc: x.desc, prize: x.prize, db: x.db, pb: x.pb }));
       return;
     }
 
@@ -127,7 +130,7 @@ export async function loadJumpsProgram(url, edition) {
 
     const cells = {};
     CLASSES.forEach(c => { cells[c.id] = []; });
-    races.forEach(x => cells[x.id].push({ desc: x.desc, prize: x.prize }));
+    races.forEach(x => cells[x.id].push({ desc: x.desc, prize: x.prize, db: x.db, pb: x.pb }));
 
     all.push({ date: d, dateLabel: chartDate(d), venue, cells, races: races.length, line });
   });

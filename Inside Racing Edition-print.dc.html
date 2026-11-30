@@ -474,76 +474,76 @@ DETAILS</div>
 <div style="border-top:0.75pt solid #2c2e35;border-left:0.75pt solid #2c2e35">
 <div style="display:flex;font-family:'Gotham XNarrow',sans-serif;font-size:6.2pt;font-weight:700;line-height:7pt;letter-spacing:.01em">
 <div style="width:42.4pt;flex:0 0 42.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">DATE</div>
-<div style="width:45.2pt;flex:0 0 45.2pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">VENUE</div>
+<div style="width:51.2pt;flex:0 0 51.2pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">VENUE</div>
 <div style="width:35.2pt;flex:0 0 35.2pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">MAIDEN HURDLE</div>
 <div style="width:35.4pt;flex:0 0 35.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">PRIZEMONEY</div>
 <div style="width:45.4pt;flex:0 0 45.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">RESTRICTED HURDLE</div>
 <div style="width:37.4pt;flex:0 0 37.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">PRIZEMONEY</div>
-<div style="width:72.9pt;flex:0 0 72.9pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">OPEN HURDLE</div>
+<div style="width:69.9pt;flex:0 0 69.9pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">OPEN HURDLE</div>
 <div style="width:37.4pt;flex:0 0 37.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">PRIZEMONEY</div>
 <div style="width:46.9pt;flex:0 0 46.9pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">RESTRICTED STEEPLECHASE</div>
 <div style="width:37.9pt;flex:0 0 37.9pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">PRIZEMONEY</div>
-<div style="width:77.3pt;flex:0 0 77.3pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">OPEN STEEPLECHASE</div>
+<div style="width:74.3pt;flex:0 0 74.3pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">OPEN STEEPLECHASE</div>
 <div style="width:36.4pt;flex:0 0 36.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:6pt 3pt;display:flex;align-items:center">PRIZEMONEY</div>
 </div>
 
 <sc-for list="{{ tb.rows }}" as="m" hint-placeholder-count="3">
 <div style="display:flex;align-items:stretch;font-size:6.6pt;line-height:8pt">
 <div style="width:42.4pt;flex:0 0 42.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:2.5pt 3pt;display:flex;align-items:center;font-weight:700;white-space:nowrap">{{ m.dateLabel }}</div>
-<div style="width:45.2pt;flex:0 0 45.2pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:2.5pt 4pt;display:flex;align-items:center;font-weight:700">{{ m.venue }}</div>
+<div style="width:51.2pt;flex:0 0 51.2pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;padding:2.5pt 4pt;display:flex;align-items:center;font-weight:700">{{ m.venue }}</div>
 
 <div style="width:35.2pt;flex:0 0 35.2pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;background:#e6f2fa;display:flex;flex-direction:column">
 <sc-for list="{{ m.mh }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
 <div style="width:35.4pt;flex:0 0 35.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;display:flex;flex-direction:column">
 <sc-for list="{{ m.mhp }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
 
 <div style="width:45.4pt;flex:0 0 45.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;background:#e6f2fa;display:flex;flex-direction:column">
 <sc-for list="{{ m.rh }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
 <div style="width:37.4pt;flex:0 0 37.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;display:flex;flex-direction:column">
 <sc-for list="{{ m.rhp }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
 
-<div style="width:72.9pt;flex:0 0 72.9pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;background:#e6f2fa;display:flex;flex-direction:column;font-weight:700">
+<div style="width:69.9pt;flex:0 0 69.9pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;background:#e6f2fa;display:flex;flex-direction:column">
 <sc-for list="{{ m.oh }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
-<div style="width:37.4pt;flex:0 0 37.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;display:flex;flex-direction:column;font-weight:700">
+<div style="width:37.4pt;flex:0 0 37.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;display:flex;flex-direction:column">
 <sc-for list="{{ m.ohp }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
 
 <div style="width:46.9pt;flex:0 0 46.9pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;background:#e6f2fa;display:flex;flex-direction:column">
 <sc-for list="{{ m.rs }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
 <div style="width:37.9pt;flex:0 0 37.9pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;display:flex;flex-direction:column">
 <sc-for list="{{ m.rsp }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
 
-<div style="width:77.3pt;flex:0 0 77.3pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;background:#e6f2fa;display:flex;flex-direction:column;font-weight:700">
+<div style="width:74.3pt;flex:0 0 74.3pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;background:#e6f2fa;display:flex;flex-direction:column">
 <sc-for list="{{ m.os }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
-<div style="width:36.4pt;flex:0 0 36.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;display:flex;flex-direction:column;font-weight:700">
+<div style="width:36.4pt;flex:0 0 36.4pt;box-sizing:border-box;border-right:0.75pt solid #2c2e35;border-bottom:0.75pt solid #2c2e35;display:flex;flex-direction:column">
 <sc-for list="{{ m.osp }}" as="e" hint-placeholder-count="1">
-<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }}">{{ e.t }}</div>
+<div style="flex:1;display:flex;align-items:center;padding:2.5pt 4pt;box-sizing:border-box;border-top:{{ e.rule }};font-weight:{{ e.w }}">{{ e.t }}</div>
 </sc-for>
 </div>
 </div>
@@ -3124,8 +3124,8 @@ class Component extends DCLogic {
 
     // ── Jumps Program ──
     const JP_RULE = '0.75pt solid #2c2e35';
-    const jpSplit = list => (list || []).map((e, i) => ({ t: e.desc, rule: i ? JP_RULE : 'none' }));
-    const jpPrize = list => (list || []).map((e, i) => ({ t: e.prize, rule: i ? JP_RULE : 'none' }));
+    const jpSplit = list => (list || []).map((e, i) => ({ t: e.desc, w: e.db ? 700 : 400, rule: i ? JP_RULE : 'none' }));
+    const jpPrize = list => (list || []).map((e, i) => ({ t: e.prize, w: e.pb ? 700 : 400, rule: i ? JP_RULE : 'none' }));
     const jpMeetings = (this.state.jpMeetings || []).map(m => ({
       dateLabel: m.dateLabel,
       venue: m.venue,
