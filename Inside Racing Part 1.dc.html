@@ -420,9 +420,10 @@ DETAILS</div>
 <div style="width:73.4pt;flex:0 0 73.4pt;background:{{ a.bg }};padding:3.05pt 0 3.05pt 4pt;box-sizing:border-box;white-space:pre-line">{{ a.contact }}</div>
 </div>
 </sc-for>
+<!-- the reminder rides directly under the last agent row and moves with the table -->
+<div style="margin:8pt 0 0 -2.2pt;width:549.9pt;font-family:'Gotham XNarrow',sans-serif;font-size:7pt;line-height:1;letter-spacing:.041em">{{ paAgentsFootnote }}</div>
 </div>
 
-<div style="position:absolute;left:22.7pt;top:806pt;width:549.9pt;font-family:'Gotham XNarrow',sans-serif;font-size:7pt;line-height:1;letter-spacing:.041em">{{ paAgentsFootnote }}</div>
 
 <div style="position:absolute;left:12.2pt;bottom:4.2pt;font-family:'Gotham XNarrow',sans-serif;font-size:7pt;line-height:1;letter-spacing:-.013em">{{ footer }}</div>
 <div style="position:absolute;right:12.3pt;bottom:4.2pt;font-family:'Gotham XNarrow',sans-serif;font-size:7pt;line-height:1">{{ paPageAgents }}</div>
@@ -2551,8 +2552,12 @@ class Component extends DCLogic {
     // leaves at the foot of a column. The highweight schedule is the one
     // exception — it always prints last, under the final series in the
     // right-hand column.
-    const queue = blocks.filter(b => !b.tail);
-    const tail = blocks.filter(b => b.tail);
+    // The RMBL Rising Stars series is held back the same way: it prints after
+    // every other series and directly before the highweight schedule (Jan 27
+    // review, p51). Matched on the title, so an older bake gets it too.
+    const late = b => !b.tail && /\bRMBL\b/i.test(String(b.title || ''));
+    const queue = blocks.filter(b => !b.tail && !late(b));
+    const tail = blocks.filter(late).concat(blocks.filter(b => b.tail));
     const limitOf = first => PAGE - (first ? TOP_FIRST : TOP_CONT) - BOTTOM;
     const put = (col, b, d) => {
       col.used += (col.blocks.length ? GAP : 0) + d;
@@ -2603,7 +2608,8 @@ class Component extends DCLogic {
     if (pages.length) {
       const last = pages[pages.length - 1];
       const mine = last.cols[0].blocks.concat(last.cols[1].blocks);
-      const tl = mine.filter(b => b.tail), body = blocks.filter(b => !b.tail && mine.indexOf(b) >= 0);
+      const tl = mine.filter(late).concat(mine.filter(b => b.tail));
+      const body = blocks.filter(b => !b.tail && !late(b) && mine.indexOf(b) >= 0);
       if (body.length && body.length <= 14) {
         const limit = limitOf(last.first);
         const dOf = new Map(mine.map(b => [b, depth(b)]));

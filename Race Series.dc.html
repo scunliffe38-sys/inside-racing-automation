@@ -174,8 +174,11 @@ class Component extends DCLogic {
     // the depth: the shallower column takes the deepest block still to place
     // that will fit it. The highweight schedule always prints last, under the
     // final series in the right-hand column.
-    const queue = this.state.blocks.filter(b => !b.tail);
-    const tail = this.state.blocks.filter(b => b.tail);
+    // The RMBL Rising Stars series prints after every other series and
+    // directly before the highweight schedule (Jan 27 review, p51).
+    const late = b => !b.tail && /\bRMBL\b/i.test(String(b.title || ''));
+    const queue = this.state.blocks.filter(b => !b.tail && !late(b));
+    const tail = this.state.blocks.filter(late).concat(this.state.blocks.filter(b => b.tail));
     const limitOf = first => PAGE - (first ? TOP_FIRST : TOP_CONT) - BOTTOM;
     const put = (col, b, d) => {
       col.used += (col.blocks.length ? GAP : 0) + d;
