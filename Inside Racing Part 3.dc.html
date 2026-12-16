@@ -526,7 +526,8 @@ DETAILS</div>
 <div style="margin-left:-0.7pt;font-size:24pt;font-weight:700;line-height:1;letter-spacing:-.01em">Jumps Trials</div>
 <div style="margin-top:5.2pt;display:flex;align-items:stretch">
 <sc-for list="{{ tr.cols }}" as="col" hint-placeholder-count="1">
-<div style="width:133.1pt;flex:0 0 133.1pt;box-sizing:border-box;padding-right:6.6pt;border-right:{{ col.rule }}">
+<div style="position:relative;width:141.2pt;flex:0 0 141.2pt;box-sizing:border-box">
+<sc-for list="{{ col.rule }}" as="ru" hint-placeholder-count="1"><div style="position:absolute;left:133.1pt;top:3.15pt;bottom:0;width:0.75pt;background:#2c2e35"></div></sc-for>
 <div style="width:126.5pt">
 <sc-for list="{{ col.groups }}" as="g" hint-placeholder-count="1">
 <div style="margin-top:{{ g.gap }}">
@@ -3155,7 +3156,9 @@ class Component extends DCLogic {
       table: p.rows ? [{ rows: jpMeetings.slice(p.rows[0], p.rows[1]) }] : [],
       trials: p.trials ? [{
         gap: p.trials.gap + 'pt',
-        cols: p.trials.cols.slice(0, 4).map((c, j) => ({ groups: c.groups, rule: j < 3 ? '0.5pt solid #a7a9ac' : 'none' }))
+        cols: p.trials.cols.slice(0, 4).map((c, j, all) => ({ groups: c.groups,
+          // the Official Flat Trials' divider: 0.75pt, dark, between filled columns only
+          rule: j < all.length - 1 ? [{}] : [] }))
       }] : [],
       tiers: p.tiers ? [{}] : [],
       no: jpFolios[i] || ''

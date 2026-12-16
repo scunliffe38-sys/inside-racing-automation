@@ -451,9 +451,10 @@ DETAILS</div>
 <div style="width:73.4pt;flex:0 0 73.4pt;background:{{ a.bg }};padding:3.05pt 0 3.05pt 4pt;box-sizing:border-box;white-space:pre-line">{{ a.contact }}</div>
 </div>
 </sc-for>
+<!-- the reminder rides directly under the last agent row and moves with the table -->
+<div style="margin:8pt 0 0 -2.2pt;width:549.9pt;font-family:'Gotham XNarrow',sans-serif;font-size:7pt;line-height:1;letter-spacing:.041em">{{ paAgentsFootnote }}</div>
 </div>
 
-<div style="position:absolute;left:22.7pt;top:806pt;width:549.9pt;font-family:'Gotham XNarrow',sans-serif;font-size:7pt;line-height:1;letter-spacing:.041em">{{ paAgentsFootnote }}</div>
 
 <div style="position:absolute;left:12.2pt;bottom:4.2pt;font-family:'Gotham XNarrow',sans-serif;font-size:7pt;line-height:1;letter-spacing:-.013em">{{ footer }}</div>
 <div style="position:absolute;right:12.3pt;bottom:4.2pt;font-family:'Gotham XNarrow',sans-serif;font-size:7pt;line-height:1">{{ paPageAgents }}</div>
@@ -556,18 +557,19 @@ DETAILS</div>
 <div style="margin-left:-0.7pt;font-size:24pt;font-weight:700;line-height:1;letter-spacing:-.01em">Jumps Trials</div>
 <div style="margin-top:5.2pt;display:flex;align-items:stretch">
 <sc-for list="{{ tr.cols }}" as="col" hint-placeholder-count="1">
-<div style="width:133.1pt;flex:0 0 133.1pt;box-sizing:border-box;padding-right:6.6pt;border-right:{{ col.rule }}">
+<div style="position:relative;width:141.2pt;flex:0 0 141.2pt;box-sizing:border-box">
+<sc-for list="{{ col.rule }}" as="ru" hint-placeholder-count="1"><div style="position:absolute;left:133.1pt;top:3.15pt;bottom:0;width:0.75pt;background:#2c2e35"></div></sc-for>
 <div style="width:126.5pt">
 <sc-for list="{{ col.groups }}" as="g" hint-placeholder-count="1">
 <div style="margin-top:{{ g.gap }}">
 <sc-for list="{{ g.head }}" as="hd" hint-placeholder-count="1">
-<div style="height:3.5pt;background:#2c2e35"></div>
-<div style="margin-top:3.2pt;font-size:8.6pt;font-weight:700;line-height:1;letter-spacing:.01em;color:#37ac49">{{ hd.venue }}</div>
-<div style="margin-top:3.2pt;font-size:7.4pt;font-weight:700;line-height:1;letter-spacing:.01em;color:#37ac49">{{ hd.date }}</div>
+<div style="height:3.5pt;background:#00843d"></div>
+<div style="margin-top:3.75pt;font-size:9.3pt;font-weight:700;line-height:1;letter-spacing:.01em;color:#00843d">{{ hd.venue }}</div>
+<div style="margin-top:3.8pt;font-size:8pt;font-weight:400;line-height:1;letter-spacing:.01em;color:#00843d">{{ hd.date }}</div>
 </sc-for>
 <sc-for list="{{ g.races }}" as="r" hint-placeholder-count="8">
-<svg width="100%" height="8.5pt" style="display:block;margin-top:2.6pt;font-size:6.2pt;font-weight:700;overflow:hidden"><rect width="100%" height="100%" style="fill:#d8d9da"></rect><text x="3pt" y="6.42pt" style="fill:#2c2e35" data-bar-t="{{ r.cond }}"></text><text x="100%" y="6.42pt" transform="translate(-4 0)" style="fill:#2c2e35;text-anchor:end" data-bar-t="{{ r.dist }}"></text></svg>
-<div style="margin-top:1.5pt;font-size:6.6pt;font-weight:700;line-height:7.6pt">{{ r.title }}</div>
+<svg width="100%" height="9pt" style="display:block;margin-top:3.5pt;font-size:6.3pt;overflow:hidden"><rect width="100%" height="100%" style="fill:#d8d9da"></rect><text x="3pt" y="6.7pt" style="fill:#2c2e35" data-bar-t="{{ r.cond }}"></text><text x="100%" y="6.7pt" transform="translate(-4 0)" style="fill:#2c2e35;text-anchor:end" data-bar-t="{{ r.dist }}"></text></svg>
+<div style="margin-top:1.75pt;font-size:6.8pt;line-height:8.1pt;text-transform:uppercase">{{ r.title }}</div>
 </sc-for>
 </div>
 </sc-for>
@@ -673,9 +675,9 @@ DETAILS</div>
 </sc-for>
 
 <sc-for list="{{ tp.columns }}" as="col" hint-placeholder-count="2">
-<div style="position:absolute;left:{{ col.left }};top:{{ tp.top }};width:268.4pt">
+<div data-rs-col style="position:absolute;left:{{ col.left }};top:{{ tp.top }};width:268.4pt">
 <sc-for list="{{ col.blocks }}" as="b" hint-placeholder-count="3">
-<div style="margin-top:{{ b.gap }}">
+<div data-rs-block style="margin-top:{{ b.gap }}">
 <div style="font-size:10pt;font-weight:700;line-height:1;letter-spacing:-.005em">{{ b.title }}</div>
 <div style="height:2pt;background:#2c2e35;margin-top:1.2pt"></div>
 <sc-for list="{{ b.note }}" as="n" hint-placeholder-count="0">
@@ -1779,6 +1781,7 @@ class Component extends DCLogic {
     // together — see the note on componentDidMount. A section that commits on
     // its own puts another three-second pass on the clock and brings the
     // truncated export back.
+    if (sc.tail && this._rsMemo) this.scheduleSeriesCheck();
     if (sc.early) { this.packDeadlines(); this.packChart(); }
     if (sc.programs) this.packPrograms();
     if (this._pending) { this._flush(); return; }
@@ -1900,7 +1903,7 @@ class Component extends DCLogic {
   cutDeadlines() {
     const { rows, noteBottom } = this._dlCache;
     this._dlPacked = true;
-    const PAGE_H = 841.89, BOTTOM = 30 + (this._dlTrim || 0), FLOOR = BOTTOM, GAP = 11, PULLBACK = 150;
+    const PAGE_H = 841.89, BOTTOM = 30 + (this._dlTrim || 0), FLOOR = BOTTOM, GAP = 11, PULLBACK = 150, WIDOW_SLACK = 12;
 
     // Greedy line-level fill; a day block may continue into the next column.
     // The bottom clearance is a parameter so a short spill can be pulled back
@@ -1919,6 +1922,15 @@ class Component extends DCLogic {
           const cost = (r.kind === 'day' && i > start ? gap : 0) + r.h;
           if (used + cost > limit && i > start) break;
           used += cost; i++;
+        }
+        // A group's last line never starts a column on its own (Jan 27 V2 p4:
+        // "Woolamai P 12.00pm" alone at the head of p4). Pull it back under
+        // the rest of its group, using up to WIDOW_SLACK of the bottom
+        // clearance; if it will not go, hand the line before it forward too.
+        const same = (a, b) => a && b && a.kind === 'item' && b.kind === 'item' && a.di === b.di && a.gi === b.gi;
+        if (i < rows.length && i > start + 1 && same(rows[i - 1], rows[i]) && !same(rows[i], rows[i + 1])) {
+          if (used + rows[i].h <= limit + WIDOW_SLACK) { used += rows[i].h; i++; }
+          else if (i > start + 2) i--;
         }
         // never end a column on a day heading or a group header
         while (i > start + 1 && (rows[i - 1].kind === 'day' || rows[i - 1].kind === 'head')) i--;
@@ -2002,7 +2014,9 @@ class Component extends DCLogic {
   checkDeadlines() {
     const pages = [...document.querySelectorAll('.page[data-screen-label="Entry Deadlines"]')];
     if (!pages.length || !this._dlCache) return;
-    const limit = 841.89 - 30;
+    // 12pt below the usual clearance is allowed for a group's last line pulled
+    // back under its group (WIDOW_SLACK); that still clears the footer line
+    const limit = 841.89 - 30 + 12;
     let over = 0;
     pages.forEach(p => {
       const pr = p.getBoundingClientRect();
@@ -2363,9 +2377,23 @@ class Component extends DCLogic {
     const BOTTOM = 790, ROW = 37, HEAD_ROW = 26;
     const TRIALS_HEAD = 29.2, TRIALS_GAP = 27.6;
     const TIERS = 27 + 24 + 5.2 + 2 + 7 + half * 21.2;
-    const need = pack(100000).length ? 29 + 20.2 : 0;
+    const need = pack(100000).length ? 28.35 + 22.35 : 0;
+    // Like the Official Flat Trials, the trials spread across all four columns,
+    // filled to the shallowest common depth that still takes every race, rather
+    // than running one column to the foot before starting the next (Jan 27 V2).
+    const spread = max => {
+      const full = pack(max);
+      if (full.length > 4) return full;
+      let lo = Math.min(max, need * 2), hi = max;
+      if (pack(lo).length <= 4) return pack(lo);
+      while (hi - lo > 1) {
+        const mid = (lo + hi) / 2;
+        if (pack(mid).length <= 4) hi = mid; else lo = mid;
+      }
+      return pack(hi);
+    };
     const spare1 = BOTTOM - 90.7 - (HEAD_ROW + n * ROW) - TRIALS_GAP - TRIALS_HEAD - TIERS;
-    const one = pack(Math.max(spare1, 1));
+    const one = spread(Math.max(spare1, 1));
     if (spare1 >= need && one.length <= 4) {
       return [{ top: 90.7, title: true, rows: [0, n], trials: { gap: TRIALS_GAP, cols: one }, tiers: true }];
     }
@@ -2376,7 +2404,7 @@ class Component extends DCLogic {
       pages.push({ top, title: !pages.length, rows: [a, Math.min(n, a + per)], trials: null, tiers: false });
       a += per;
     }
-    const cols = pack(BOTTOM - 59.3 - TRIALS_HEAD - TIERS);
+    const cols = spread(BOTTOM - 59.3 - TRIALS_HEAD - TIERS);
     pages.push({ top: 59.3, title: false, rows: null, trials: { gap: 0, cols }, tiers: true });
     if (cols.length > 4 && !this._jpWarnedCols) {
       this._jpWarnedCols = true;
@@ -2387,9 +2415,10 @@ class Component extends DCLogic {
   }
 
   jpPackTrials(depth) {
-    const HEAD = 29;      // rule, venue, date
-    const RACE = 20.2;    // gap, conditions bar, title
-    const GAP = 8;        // between one meeting and the next in a column
+    // the Official Flat Trials' metrics, which the jumps trials now share
+    const HEAD = 28.35;   // rule, venue, date
+    const RACE = 22.35;   // gap, conditions bar, one line of title
+    const GAP = 9;        // between one meeting and the next in a column
     const items = [];
     (this.state.jpTrials || []).forEach(m => {
       items.push({ head: 1, venue: m.venue, date: m.date });
@@ -2418,7 +2447,7 @@ class Component extends DCLogic {
       col.items.forEach(it => {
         if (it.head || !groups.length) {
           groups.push({
-            gap: groups.length ? '8pt' : '0pt',
+            gap: groups.length ? '9pt' : '0pt',
             head: it.head ? [{ venue: it.venue.toUpperCase(), date: String(it.date || '').toUpperCase() }] : [],
             races: it.head ? [] : [it]
           });
@@ -2574,15 +2603,62 @@ class Component extends DCLogic {
    */
   rsPack() {
     const src = this.state.seriesBlocks;
-    if (this._rsMemo && this._rsMemo.src === src) return this._rsMemo.pages;
+    const rev = this._rsRev || 0;
+    if (this._rsMemo && this._rsMemo.src === src && this._rsMemo.rev === rev) return this._rsMemo.pages;
     const pages = this.rsPackRaw();
-    this._rsMemo = { src, pages };
+    this._rsMemo = { src, rev, pages };
     return pages;
+  }
+
+  /**
+   * The packer works from estimated block depths, and a venue that wraps onto
+   * a third line or a long race name can leave the estimate short: in the Jan
+   * 27 review the RMBL series ran off the foot of p51. Once the series pages
+   * have laid out, every block is measured as printed and the section is
+   * re-packed from those real depths. It re-renders only when the measured
+   * layout differs from what is on the page, three tries at most.
+   */
+  scheduleSeriesCheck() {
+    clearTimeout(this._rsCheckTimer);
+    this._rsCheckTimer = setTimeout(() => this.checkSeries(), 400);
+  }
+
+  checkSeries() {
+    const memo = this._rsMemo;
+    const els = [...document.querySelectorAll('.page[data-screen-label="Victorian Race Series"]')];
+    if (!memo || !els.length || els.length !== memo.pages.length) return;
+    if (document.fonts && document.fonts.status !== 'loaded') { this.scheduleSeriesCheck(); return; }
+    const H = this._rsH || new WeakMap();
+    let complete = true;
+    els.forEach((p, i) => {
+      const pr = p.getBoundingClientRect();
+      if (!pr.height) { complete = false; return; }
+      const s = pr.height / 841.89;
+      const cols = p.querySelectorAll('[data-rs-col]');
+      (memo.pages[i].cols || []).forEach((c, side) => {
+        const bl = cols[side] ? cols[side].querySelectorAll('[data-rs-block]') : [];
+        (c.blocks || []).forEach((b, j) => {
+          const h = bl[j] ? bl[j].getBoundingClientRect().height / s : 0;
+          if (h > 0) H.set(b, h); else complete = false;
+        });
+      });
+    });
+    this._rsH = H;
+    if (!complete) return;
+    const all = this.state.seriesBlocks || [];
+    const sig = pages => pages.map(p => p.cols.map(c => c.blocks.map(b => all.indexOf(b)).join(',')).join('|')).join('/');
+    const next = this.rsPackRaw();
+    if (sig(next) === sig(memo.pages)) { memo.pages = next; return; }
+    if ((this._rsTries || 0) >= 3) return;
+    this._rsTries = (this._rsTries || 0) + 1;
+    this._rsRev = (this._rsRev || 0) + 1;
+    console.info('Race Series — re-packed from measured depths (' + memo.pages.length + ' → ' + next.length + ' pages).');
+    this.forceUpdate();
   }
 
   rsPackRaw() {
     const PAGE = 841.89, BOTTOM = 30, TOP_FIRST = 93.8, TOP_CONT = 57.9, GAP = 15;
-    const depth = b => {
+    const est = b => {
       const grid = b.columns.length === 3 ? RS_THREE : RS_FOUR;
       const note = b.note ? 6.7 + Math.max(1, Math.ceil(String(b.note).length / 62)) * 9.05 + 6.2 : 0;
       // A row is one line unless a cell wraps, and the race-name column is
@@ -2597,6 +2673,8 @@ class Component extends DCLogic {
       }, 0);
       return 14.2 + note + 13.9 + rows;
     };
+    // a block already measured on the page packs at its printed depth
+    const depth = b => (this._rsH && this._rsH.get(b)) || est(b);
     const blocks = this.state.seriesBlocks || [];
     // The order of the series does not matter, so the packer is free to use
     // the depth: the shallower column takes the deepest block still to place
@@ -2604,8 +2682,12 @@ class Component extends DCLogic {
     // leaves at the foot of a column. The highweight schedule is the one
     // exception — it always prints last, under the final series in the
     // right-hand column.
-    const queue = blocks.filter(b => !b.tail);
-    const tail = blocks.filter(b => b.tail);
+    // The RMBL Rising Stars series is held back the same way: it prints after
+    // every other series and directly before the highweight schedule (Jan 27
+    // review, p51). Matched on the title, so an older bake gets it too.
+    const late = b => !b.tail && /\bRMBL\b/i.test(String(b.title || ''));
+    const queue = blocks.filter(b => !b.tail && !late(b));
+    const tail = blocks.filter(late).concat(blocks.filter(b => b.tail));
     const limitOf = first => PAGE - (first ? TOP_FIRST : TOP_CONT) - BOTTOM;
     const put = (col, b, d) => {
       col.used += (col.blocks.length ? GAP : 0) + d;
@@ -2635,6 +2717,30 @@ class Component extends DCLogic {
       if (!cols[0].blocks.length && !cols[1].blocks.length) put(cols[0], queue.shift(), limit);
       pages.push({ first, cols });
     }
+    // A held-back series (RMBL, then the highweights) goes at the foot of the
+    // right-hand column of the last page. If it will not fit there, the series
+    // at the foot of the right-hand column move across to the foot of the
+    // left-hand one, one at a time and in the order they print, until the
+    // held-back series fits under what is left; only if no move works does it
+    // start a new page. Jan 27 review: Good Friday 1600m moved left so RMBL
+    // closes p51 and the highweights alone run onto p52.
+    const resplit = (pg, b) => {
+      const limit = limitOf(pg.first);
+      const sum = list => list.reduce((a, x, k) => a + depth(x) + (k ? GAP : 0), 0);
+      const L0 = pg.cols[0].blocks, R0 = pg.cols[1].blocks;
+      const held = R0.filter(x => tail.indexOf(x) >= 0);
+      const body = R0.filter(x => tail.indexOf(x) < 0);
+      for (let k = 1; k <= body.length; k++) {
+        const L = L0.concat(body.slice(body.length - k));
+        const R = body.slice(0, body.length - k).concat(held, [b]);
+        const ld = sum(L), rd = sum(R);
+        if (ld <= limit && rd <= limit) {
+          pg.cols = [{ used: ld, blocks: L }, { used: rd, blocks: R }];
+          return true;
+        }
+      }
+      return false;
+    };
     tail.forEach(b => {
       const d = depth(b);
       if (!pages.length) pages.push({ first: true, cols: [{ used: 0, blocks: [] }, { used: 0, blocks: [] }] });
@@ -2642,6 +2748,7 @@ class Component extends DCLogic {
       const limit = limitOf(last.first);
       const room = limit - last.cols[1].used - (last.cols[1].blocks.length ? GAP : 0);
       if (d <= room) put(last.cols[1], b, d);
+      else if (resplit(last, b)) { /* placed by re-splitting the page */ }
       else {
         const cols = [{ used: 0, blocks: [] }, { used: 0, blocks: [] }];
         put(cols[0], b, d);
@@ -2656,7 +2763,8 @@ class Component extends DCLogic {
     if (pages.length) {
       const last = pages[pages.length - 1];
       const mine = last.cols[0].blocks.concat(last.cols[1].blocks);
-      const tl = mine.filter(b => b.tail), body = blocks.filter(b => !b.tail && mine.indexOf(b) >= 0);
+      const tl = mine.filter(late).concat(mine.filter(b => b.tail));
+      const body = blocks.filter(b => !b.tail && !late(b) && mine.indexOf(b) >= 0);
       if (body.length && body.length <= 14) {
         const limit = limitOf(last.first);
         const dOf = new Map(mine.map(b => [b, depth(b)]));
@@ -3146,7 +3254,9 @@ class Component extends DCLogic {
       table: p.rows ? [{ rows: jpMeetings.slice(p.rows[0], p.rows[1]) }] : [],
       trials: p.trials ? [{
         gap: p.trials.gap + 'pt',
-        cols: p.trials.cols.slice(0, 4).map((c, j) => ({ groups: c.groups, rule: j < 3 ? '0.5pt solid #a7a9ac' : 'none' }))
+        cols: p.trials.cols.slice(0, 4).map((c, j, all) => ({ groups: c.groups,
+          // the Official Flat Trials' divider: 0.75pt, dark, between filled columns only
+          rule: j < all.length - 1 ? [{}] : [] }))
       }] : [],
       tiers: p.tiers ? [{}] : [],
       no: jpFolios[i] || ''
