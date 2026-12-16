@@ -32,9 +32,9 @@ a:hover{color:#1b7fb4}
 </sc-for>
 
 <sc-for list="{{ p.columns }}" as="col" hint-placeholder-count="2">
-<div style="position:absolute;left:{{ col.left }};top:{{ p.top }};width:268.4pt">
+<div data-rs-col style="position:absolute;left:{{ col.left }};top:{{ p.top }};width:268.4pt">
 <sc-for list="{{ col.blocks }}" as="b" hint-placeholder-count="3">
-<div style="margin-top:{{ b.gap }}">
+<div data-rs-block style="margin-top:{{ b.gap }}">
 <div style="font-size:10pt;font-weight:700;line-height:1;letter-spacing:-.005em">{{ b.title }}</div>
 <div style="height:2pt;background:#2c2e35;margin-top:1.2pt"></div>
 <sc-for list="{{ b.note }}" as="n" hint-placeholder-count="0">
@@ -130,6 +130,7 @@ class Component extends DCLogic {
   componentDidUpdate() {
     const dp = document.querySelector('doc-page');
     if (dp && dp._measure) dp._measure();
+    if (this._packed) { clearTimeout(this._rsCheckTimer); this._rsCheckTimer = setTimeout(() => this.checkSeries(), 400); }
     if (this._reported || !this.state.blocks.length) return;
     this._reported = true;
     const n = this.pack().length;
@@ -170,6 +171,8 @@ class Component extends DCLogic {
    */
   pack() {
     const PAGE = 841.89, BOTTOM = 30, TOP_FIRST = 93.8, TOP_CONT = 57.9, GAP = 15;
+    // a block already measured on the page packs at its printed depth
+    const depthOf = b => (this._rsH && this._rsH.get(b)) || Component.depth(b);
     // The order of the series does not matter, so the packer is free to use
     // the depth: the shallower column takes the deepest block still to place
     // that will fit it. The highweight schedule always prints last, under the
@@ -197,7 +200,7 @@ class Component extends DCLogic {
           const room = limit - cols[x].used - (cols[x].blocks.length ? GAP : 0);
           let pick = -1, best = -1;
           queue.forEach((b, k) => {
-            const d = Component.depth(b);
+            const d = depthOf(b);
             if (d <= room && d > best) { best = d; pick = k; }
           });
           if (pick >= 0) { put(cols[x], queue[pick], best); queue.splice(pick, 1); took = true; break; }
@@ -208,7 +211,7 @@ class Component extends DCLogic {
       pages.push({ first, cols, height: Math.max(cols[0].used, cols[1].used) });
     }
     tail.forEach(b => {
-      const d = Component.depth(b);
+      const d = depthOf(b);
       if (!pages.length) pages.push({ first: true, cols: [{ used: 0, blocks: [] }, { used: 0, blocks: [] }], height: 0 });
       const last = pages[pages.length - 1];
       const room = limitOf(last.first) - last.cols[1].used - (last.cols[1].blocks.length ? GAP : 0);
@@ -222,7 +225,48 @@ class Component extends DCLogic {
       p.height = Math.max(p.cols[0].used, p.cols[1].used);
     });
     if (!pages.length) pages.push({ first: true, cols: [{ blocks: [] }, { blocks: [] }] });
+    this._packed = pages;
     return pages;
+  }
+
+  /**
+   * The packer works from estimated block depths, and a venue that wraps onto
+   * a third line or a long race name can leave the estimate short: in the Jan
+   * 27 review the RMBL series ran off the foot of p51. Once the series pages
+   * have laid out, every block is measured as printed and the section is
+   * re-packed from those real depths. It re-renders only when the measured
+   * layout differs from what is on the page, three tries at most.
+   */
+  checkSeries() {
+    const packed = this._packed;
+    const els = [...document.querySelectorAll('.page[data-screen-label]')].filter(p => p.querySelector('[data-rs-col]'));
+    if (!packed || !els.length || els.length !== packed.length) return;
+    if (document.fonts && document.fonts.status !== 'loaded') { this._rsCheckTimer = setTimeout(() => this.checkSeries(), 400); return; }
+    const H = this._rsH || new WeakMap();
+    let complete = true;
+    els.forEach((p, i) => {
+      const pr = p.getBoundingClientRect();
+      if (!pr.height) { complete = false; return; }
+      const s = pr.height / 841.89;
+      const cols = p.querySelectorAll('[data-rs-col]');
+      (packed[i].cols || []).forEach((c, side) => {
+        const bl = cols[side] ? cols[side].querySelectorAll('[data-rs-block]') : [];
+        (c.blocks || []).forEach((b, j) => {
+          const h = bl[j] ? bl[j].getBoundingClientRect().height / s : 0;
+          if (h > 0) H.set(b, h); else complete = false;
+        });
+      });
+    });
+    this._rsH = H;
+    if (!complete) return;
+    const all = this.state.blocks || [];
+    const sig = pages => pages.map(p => p.cols.map(c => c.blocks.map(b => all.indexOf(b)).join(',')).join('|')).join('/');
+    const was = sig(packed);
+    if (sig(this.pack()) === was || (this._rsTries || 0) >= 3) return;
+    this._rsTries = (this._rsTries || 0) + 1;
+    this._reported = false;   // the page count may have changed: report it again
+    console.info('Race Series \u2014 re-packed from measured depths.');
+    this.forceUpdate();
   }
 
   renderVals() {

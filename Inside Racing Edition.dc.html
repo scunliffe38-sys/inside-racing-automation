@@ -643,9 +643,9 @@ DETAILS</div>
 </sc-for>
 
 <sc-for list="{{ tp.columns }}" as="col" hint-placeholder-count="2">
-<div style="position:absolute;left:{{ col.left }};top:{{ tp.top }};width:268.4pt">
+<div data-rs-col style="position:absolute;left:{{ col.left }};top:{{ tp.top }};width:268.4pt">
 <sc-for list="{{ col.blocks }}" as="b" hint-placeholder-count="3">
-<div style="margin-top:{{ b.gap }}">
+<div data-rs-block style="margin-top:{{ b.gap }}">
 <div style="font-size:10pt;font-weight:700;line-height:1;letter-spacing:-.005em">{{ b.title }}</div>
 <div style="height:2pt;background:#2c2e35;margin-top:1.2pt"></div>
 <sc-for list="{{ b.note }}" as="n" hint-placeholder-count="0">
@@ -1749,6 +1749,7 @@ class Component extends DCLogic {
     // together — see the note on componentDidMount. A section that commits on
     // its own puts another three-second pass on the clock and brings the
     // truncated export back.
+    if (sc.tail && this._rsMemo) this.scheduleSeriesCheck();
     if (sc.early) { this.packDeadlines(); this.packChart(); }
     if (sc.programs) this.packPrograms();
     if (this._pending) { this._flush(); return; }
@@ -2522,15 +2523,62 @@ class Component extends DCLogic {
    */
   rsPack() {
     const src = this.state.seriesBlocks;
-    if (this._rsMemo && this._rsMemo.src === src) return this._rsMemo.pages;
+    const rev = this._rsRev || 0;
+    if (this._rsMemo && this._rsMemo.src === src && this._rsMemo.rev === rev) return this._rsMemo.pages;
     const pages = this.rsPackRaw();
-    this._rsMemo = { src, pages };
+    this._rsMemo = { src, rev, pages };
     return pages;
+  }
+
+  /**
+   * The packer works from estimated block depths, and a venue that wraps onto
+   * a third line or a long race name can leave the estimate short: in the Jan
+   * 27 review the RMBL series ran off the foot of p51. Once the series pages
+   * have laid out, every block is measured as printed and the section is
+   * re-packed from those real depths. It re-renders only when the measured
+   * layout differs from what is on the page, three tries at most.
+   */
+  scheduleSeriesCheck() {
+    clearTimeout(this._rsCheckTimer);
+    this._rsCheckTimer = setTimeout(() => this.checkSeries(), 400);
+  }
+
+  checkSeries() {
+    const memo = this._rsMemo;
+    const els = [...document.querySelectorAll('.page[data-screen-label="Victorian Race Series"]')];
+    if (!memo || !els.length || els.length !== memo.pages.length) return;
+    if (document.fonts && document.fonts.status !== 'loaded') { this.scheduleSeriesCheck(); return; }
+    const H = this._rsH || new WeakMap();
+    let complete = true;
+    els.forEach((p, i) => {
+      const pr = p.getBoundingClientRect();
+      if (!pr.height) { complete = false; return; }
+      const s = pr.height / 841.89;
+      const cols = p.querySelectorAll('[data-rs-col]');
+      (memo.pages[i].cols || []).forEach((c, side) => {
+        const bl = cols[side] ? cols[side].querySelectorAll('[data-rs-block]') : [];
+        (c.blocks || []).forEach((b, j) => {
+          const h = bl[j] ? bl[j].getBoundingClientRect().height / s : 0;
+          if (h > 0) H.set(b, h); else complete = false;
+        });
+      });
+    });
+    this._rsH = H;
+    if (!complete) return;
+    const all = this.state.seriesBlocks || [];
+    const sig = pages => pages.map(p => p.cols.map(c => c.blocks.map(b => all.indexOf(b)).join(',')).join('|')).join('/');
+    const next = this.rsPackRaw();
+    if (sig(next) === sig(memo.pages)) { memo.pages = next; return; }
+    if ((this._rsTries || 0) >= 3) return;
+    this._rsTries = (this._rsTries || 0) + 1;
+    this._rsRev = (this._rsRev || 0) + 1;
+    console.info('Race Series — re-packed from measured depths (' + memo.pages.length + ' → ' + next.length + ' pages).');
+    this.forceUpdate();
   }
 
   rsPackRaw() {
     const PAGE = 841.89, BOTTOM = 30, TOP_FIRST = 93.8, TOP_CONT = 57.9, GAP = 15;
-    const depth = b => {
+    const est = b => {
       const grid = b.columns.length === 3 ? RS_THREE : RS_FOUR;
       const note = b.note ? 6.7 + Math.max(1, Math.ceil(String(b.note).length / 62)) * 9.05 + 6.2 : 0;
       // A row is one line unless a cell wraps, and the race-name column is
@@ -2545,6 +2593,8 @@ class Component extends DCLogic {
       }, 0);
       return 14.2 + note + 13.9 + rows;
     };
+    // a block already measured on the page packs at its printed depth
+    const depth = b => (this._rsH && this._rsH.get(b)) || est(b);
     const blocks = this.state.seriesBlocks || [];
     // The order of the series does not matter, so the packer is free to use
     // the depth: the shallower column takes the deepest block still to place
