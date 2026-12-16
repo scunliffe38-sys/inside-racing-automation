@@ -2594,6 +2594,30 @@ class Component extends DCLogic {
       if (!cols[0].blocks.length && !cols[1].blocks.length) put(cols[0], queue.shift(), limit);
       pages.push({ first, cols });
     }
+    // A held-back series (RMBL, then the highweights) goes at the foot of the
+    // right-hand column of the last page. If it will not fit there, the series
+    // at the foot of the right-hand column move across to the foot of the
+    // left-hand one, one at a time and in the order they print, until the
+    // held-back series fits under what is left; only if no move works does it
+    // start a new page. Jan 27 review: Good Friday 1600m moved left so RMBL
+    // closes p51 and the highweights alone run onto p52.
+    const resplit = (pg, b) => {
+      const limit = limitOf(pg.first);
+      const sum = list => list.reduce((a, x, k) => a + depth(x) + (k ? GAP : 0), 0);
+      const L0 = pg.cols[0].blocks, R0 = pg.cols[1].blocks;
+      const held = R0.filter(x => tail.indexOf(x) >= 0);
+      const body = R0.filter(x => tail.indexOf(x) < 0);
+      for (let k = 1; k <= body.length; k++) {
+        const L = L0.concat(body.slice(body.length - k));
+        const R = body.slice(0, body.length - k).concat(held, [b]);
+        const ld = sum(L), rd = sum(R);
+        if (ld <= limit && rd <= limit) {
+          pg.cols = [{ used: ld, blocks: L }, { used: rd, blocks: R }];
+          return true;
+        }
+      }
+      return false;
+    };
     tail.forEach(b => {
       const d = depth(b);
       if (!pages.length) pages.push({ first: true, cols: [{ used: 0, blocks: [] }, { used: 0, blocks: [] }] });
@@ -2601,6 +2625,7 @@ class Component extends DCLogic {
       const limit = limitOf(last.first);
       const room = limit - last.cols[1].used - (last.cols[1].blocks.length ? GAP : 0);
       if (d <= room) put(last.cols[1], b, d);
+      else if (resplit(last, b)) { /* placed by re-splitting the page */ }
       else {
         const cols = [{ used: 0, blocks: [] }, { used: 0, blocks: [] }];
         put(cols[0], b, d);
