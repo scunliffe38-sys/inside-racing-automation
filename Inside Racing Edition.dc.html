@@ -531,13 +531,13 @@ DETAILS</div>
 <sc-for list="{{ col.groups }}" as="g" hint-placeholder-count="1">
 <div style="margin-top:{{ g.gap }}">
 <sc-for list="{{ g.head }}" as="hd" hint-placeholder-count="1">
-<div style="height:3.5pt;background:#2c2e35"></div>
-<div style="margin-top:3.2pt;font-size:8.6pt;font-weight:700;line-height:1;letter-spacing:.01em;color:#37ac49">{{ hd.venue }}</div>
-<div style="margin-top:3.2pt;font-size:7.4pt;font-weight:700;line-height:1;letter-spacing:.01em;color:#37ac49">{{ hd.date }}</div>
+<div style="height:3.5pt;background:#00843d"></div>
+<div style="margin-top:3.75pt;font-size:9.3pt;font-weight:700;line-height:1;letter-spacing:.01em;color:#00843d">{{ hd.venue }}</div>
+<div style="margin-top:3.8pt;font-size:8pt;font-weight:400;line-height:1;letter-spacing:.01em;color:#00843d">{{ hd.date }}</div>
 </sc-for>
 <sc-for list="{{ g.races }}" as="r" hint-placeholder-count="8">
-<svg width="100%" height="8.5pt" style="display:block;margin-top:2.6pt;font-size:6.2pt;font-weight:700;overflow:hidden"><rect width="100%" height="100%" style="fill:#d8d9da"></rect><text x="3pt" y="6.42pt" style="fill:#2c2e35" data-bar-t="{{ r.cond }}"></text><text x="100%" y="6.42pt" transform="translate(-4 0)" style="fill:#2c2e35;text-anchor:end" data-bar-t="{{ r.dist }}"></text></svg>
-<div style="margin-top:1.5pt;font-size:6.6pt;font-weight:700;line-height:7.6pt">{{ r.title }}</div>
+<svg width="100%" height="9pt" style="display:block;margin-top:3.5pt;font-size:6.3pt;overflow:hidden"><rect width="100%" height="100%" style="fill:#d8d9da"></rect><text x="3pt" y="6.7pt" style="fill:#2c2e35" data-bar-t="{{ r.cond }}"></text><text x="100%" y="6.7pt" transform="translate(-4 0)" style="fill:#2c2e35;text-anchor:end" data-bar-t="{{ r.dist }}"></text></svg>
+<div style="margin-top:1.75pt;font-size:6.8pt;line-height:8.1pt;text-transform:uppercase">{{ r.title }}</div>
 </sc-for>
 </div>
 </sc-for>
@@ -1849,7 +1849,7 @@ class Component extends DCLogic {
   cutDeadlines() {
     const { rows, noteBottom } = this._dlCache;
     this._dlPacked = true;
-    const PAGE_H = 841.89, BOTTOM = 30 + (this._dlTrim || 0), FLOOR = BOTTOM, GAP = 11, PULLBACK = 150;
+    const PAGE_H = 841.89, BOTTOM = 30 + (this._dlTrim || 0), FLOOR = BOTTOM, GAP = 11, PULLBACK = 150, WIDOW_SLACK = 12;
 
     // Greedy line-level fill; a day block may continue into the next column.
     // The bottom clearance is a parameter so a short spill can be pulled back
@@ -1868,6 +1868,15 @@ class Component extends DCLogic {
           const cost = (r.kind === 'day' && i > start ? gap : 0) + r.h;
           if (used + cost > limit && i > start) break;
           used += cost; i++;
+        }
+        // A group's last line never starts a column on its own (Jan 27 V2 p4:
+        // "Woolamai P 12.00pm" alone at the head of p4). Pull it back under
+        // the rest of its group, using up to WIDOW_SLACK of the bottom
+        // clearance; if it will not go, hand the line before it forward too.
+        const same = (a, b) => a && b && a.kind === 'item' && b.kind === 'item' && a.di === b.di && a.gi === b.gi;
+        if (i < rows.length && i > start + 1 && same(rows[i - 1], rows[i]) && !same(rows[i], rows[i + 1])) {
+          if (used + rows[i].h <= limit + WIDOW_SLACK) { used += rows[i].h; i++; }
+          else if (i > start + 2) i--;
         }
         // never end a column on a day heading or a group header
         while (i > start + 1 && (rows[i - 1].kind === 'day' || rows[i - 1].kind === 'head')) i--;
@@ -1951,7 +1960,9 @@ class Component extends DCLogic {
   checkDeadlines() {
     const pages = [...document.querySelectorAll('.page[data-screen-label="Entry Deadlines"]')];
     if (!pages.length || !this._dlCache) return;
-    const limit = 841.89 - 30;
+    // 12pt below the usual clearance is allowed for a group's last line pulled
+    // back under its group (WIDOW_SLACK); that still clears the footer line
+    const limit = 841.89 - 30 + 12;
     let over = 0;
     pages.forEach(p => {
       const pr = p.getBoundingClientRect();
@@ -2312,9 +2323,23 @@ class Component extends DCLogic {
     const BOTTOM = 790, ROW = 37, HEAD_ROW = 26;
     const TRIALS_HEAD = 29.2, TRIALS_GAP = 27.6;
     const TIERS = 27 + 24 + 5.2 + 2 + 7 + half * 21.2;
-    const need = pack(100000).length ? 29 + 20.2 : 0;
+    const need = pack(100000).length ? 28.35 + 22.35 : 0;
+    // Like the Official Flat Trials, the trials spread across all four columns,
+    // filled to the shallowest common depth that still takes every race, rather
+    // than running one column to the foot before starting the next (Jan 27 V2).
+    const spread = max => {
+      const full = pack(max);
+      if (full.length > 4) return full;
+      let lo = Math.min(max, need * 2), hi = max;
+      if (pack(lo).length <= 4) return pack(lo);
+      while (hi - lo > 1) {
+        const mid = (lo + hi) / 2;
+        if (pack(mid).length <= 4) hi = mid; else lo = mid;
+      }
+      return pack(hi);
+    };
     const spare1 = BOTTOM - 90.7 - (HEAD_ROW + n * ROW) - TRIALS_GAP - TRIALS_HEAD - TIERS;
-    const one = pack(Math.max(spare1, 1));
+    const one = spread(Math.max(spare1, 1));
     if (spare1 >= need && one.length <= 4) {
       return [{ top: 90.7, title: true, rows: [0, n], trials: { gap: TRIALS_GAP, cols: one }, tiers: true }];
     }
@@ -2325,7 +2350,7 @@ class Component extends DCLogic {
       pages.push({ top, title: !pages.length, rows: [a, Math.min(n, a + per)], trials: null, tiers: false });
       a += per;
     }
-    const cols = pack(BOTTOM - 59.3 - TRIALS_HEAD - TIERS);
+    const cols = spread(BOTTOM - 59.3 - TRIALS_HEAD - TIERS);
     pages.push({ top: 59.3, title: false, rows: null, trials: { gap: 0, cols }, tiers: true });
     if (cols.length > 4 && !this._jpWarnedCols) {
       this._jpWarnedCols = true;
@@ -2336,9 +2361,10 @@ class Component extends DCLogic {
   }
 
   jpPackTrials(depth) {
-    const HEAD = 29;      // rule, venue, date
-    const RACE = 20.2;    // gap, conditions bar, title
-    const GAP = 8;        // between one meeting and the next in a column
+    // the Official Flat Trials' metrics, which the jumps trials now share
+    const HEAD = 28.35;   // rule, venue, date
+    const RACE = 22.35;   // gap, conditions bar, one line of title
+    const GAP = 9;        // between one meeting and the next in a column
     const items = [];
     (this.state.jpTrials || []).forEach(m => {
       items.push({ head: 1, venue: m.venue, date: m.date });
@@ -2367,7 +2393,7 @@ class Component extends DCLogic {
       col.items.forEach(it => {
         if (it.head || !groups.length) {
           groups.push({
-            gap: groups.length ? '8pt' : '0pt',
+            gap: groups.length ? '9pt' : '0pt',
             head: it.head ? [{ venue: it.venue.toUpperCase(), date: String(it.date || '').toUpperCase() }] : [],
             races: it.head ? [] : [it]
           });

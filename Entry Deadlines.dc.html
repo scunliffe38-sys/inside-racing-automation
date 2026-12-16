@@ -183,7 +183,7 @@ class Component extends DCLogic {
       r.h = toPt(el.getBoundingClientRect().height + parseFloat(cs.marginTop || 0) + parseFloat(cs.marginBottom || 0));
     });
 
-    const PAGE_H = 841.89, BOTTOM = 30, FLOOR = 22, GAP = 11, PULLBACK = 150;
+    const PAGE_H = 841.89, BOTTOM = 30, FLOOR = 22, GAP = 11, PULLBACK = 150, WIDOW_SLACK = 12;
     const noteEl = host.querySelector('[data-note]');
     const noteBottom = 93.9 + (noteEl ? toPt(noteEl.getBoundingClientRect().height) : 165) + 12;
     this._noteGap = (noteBottom - 61.4).toFixed(1) + 'pt';
@@ -206,6 +206,15 @@ class Component extends DCLogic {
           const cost = (r.kind === 'day' && i > start ? gap : 0) + r.h;
           if (used + cost > limit && i > start) break;
           used += cost; i++;
+        }
+        // A group's last line never starts a column on its own (Jan 27 V2 p4:
+        // "Woolamai P 12.00pm" alone at the head of p4). Pull it back under
+        // the rest of its group, using up to WIDOW_SLACK of the bottom
+        // clearance; if it will not go, hand the line before it forward too.
+        const same = (a, b) => a && b && a.kind === 'item' && b.kind === 'item' && a.di === b.di && a.gi === b.gi;
+        if (i < rows.length && i > start + 1 && same(rows[i - 1], rows[i]) && !same(rows[i], rows[i + 1])) {
+          if (used + rows[i].h <= limit + WIDOW_SLACK) { used += rows[i].h; i++; }
+          else if (i > start + 2) i--;
         }
         // never end a column on a day heading or a group header
         while (i > start + 1 && (rows[i - 1].kind === 'day' || rows[i - 1].kind === 'head')) i--;
