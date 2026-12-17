@@ -210,6 +210,15 @@ the Division of Races Policy. **Never tighten this back to a style-only test** â
 an October edition arrived with 26 unstyled paragraphs and printed as an
 awaiting-copy panel because of it.
 
+**The Industry Notice is the exception** (Jan 27 review): it follows its
+document exactly, so only a paragraph styled Heading 1 is a heading there; a
+paragraph set bold by hand prints as bold body copy. The Stewards Room, Rules
+Extracts and Division of Races Policy keep the bold fallback.
+
+**Underline needs an explicit `w:val`.** Pasted copy leaves
+`<w:u w:color="000000"/>` on every run with no value, which Word shows as no
+underline; read as single it underlined the whole January Industry Notice.
+
 ## Typography rules the markup asks for
 These were set from the October review and are not preferences to re-litigate:
 
@@ -416,3 +425,41 @@ edition measures every page once it has laid out and draws a bookable panel in
 what is left over, named after the folio it sits on â€” `page-26`. That name is
 the slot id: put it in `inputs/Ad Placements.xlsx` against that page number with artwork and the panel
 becomes the ad. The panel prints its own size in mm and pixels at 300dpi.
+
+## Delivering a round of changes
+Every change goes to two places in the same round: the project (`repo/`) and
+the local clone at `Documents\GitHub\inside-racing-automation` on Simon's
+computer, written straight into the clone rather than handed over as a zip.
+Simon then commits and pushes from GitHub Desktop.
+
+- Stage each clone file before writing it and write it back with the staged
+  modification time as the guard, so an edit made in the clone is never
+  overwritten.
+- The clone uses LF line endings; keep them.
+- **The PDF download prints `Inside Racing Edition-print.dc.html`, not the
+  edition.** Whenever `Inside Racing Edition.dc.html` changes, rebuild the print
+  copy from it in the same round: the edition plus the print-only parts (the
+  colour-adjust style and print-probe script after the viewport meta, and
+  `maybePrint()` called at the end of `componentDidUpdate`). V3 of the January
+  2027 edition went out from a print copy a fortnight stale.
+- When the session is not linked to Simon's computer, say so and fall back to
+  a zip of the changed files.
+
+## January 2027 review rules
+- **The Riders' Agents reminder sits directly under the table**, 8pt below
+  the last row, and moves with it.
+- **The RMBL series prints after every other series and directly before the
+  highweight schedule**, matched on "RMBL" in the title. Where it will not fit
+  at the foot of the right-hand column, the series at the foot of that column
+  move to the foot of the left-hand one, in print order, until it does; only
+  then does it start a new page. The highweights may run onto a page alone.
+- **Race series pack from measured depths.** Once laid out, every block is
+  measured as printed and the section re-packed if that changes the layout,
+  three tries at most. The estimate alone ran RMBL off the foot of p51.
+- **A deadlines group's last line never starts a column alone.** It is pulled
+  back using up to 12pt of the bottom clearance (`WIDOW_SLACK`), otherwise the
+  line before it goes forward with it. The overrun check allows the same 12pt.
+- **The Jumps Trials match the Official Flat Trials**: green rule, venue and
+  date, regular-weight bars and titles, titles in capitals, 141.2pt column
+  pitch, 0.75pt dark dividers between filled columns only, and the races spread
+  across all four columns to the shallowest common depth.

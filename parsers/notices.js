@@ -127,8 +127,10 @@ const runIsBold = run => {
   const b = rPr.match(/<w:b(\s+w:val="([^"]*)")?\s*\/?>/);
   return !!b && !/^(0|false|off)$/i.test(b[2] || '1');
 };
-// Italic and underline are read the same way; underline is on for any value
-// but none.
+// Italic is read the same way. Underline is on only when w:val names a style:
+// Word leaves <w:u w:color="000000"/> on every run of a pasted paragraph with
+// no w:val, which Word itself shows as no underline (Jan 27: the whole
+// Industry Notice printed underlined because a missing value read as single).
 const runIs = (run, tag) => {
   const rPr = (String(run).match(/<w:rPr>[\s\S]*?<\/w:rPr>/) || [''])[0];
   const m = rPr.match(new RegExp('<w:' + tag + '(\\s+w:val="([^"]*)")?\\s*\\/?>'));
@@ -137,7 +139,7 @@ const runIs = (run, tag) => {
 const runIsUnderlined = run => {
   const rPr = (String(run).match(/<w:rPr>[\s\S]*?<\/w:rPr>/) || [''])[0];
   const m = rPr.match(/<w:u\b(?:[^>]*\sw:val="([^"]*)")?[^>]*\/?>/);
-  return !!m && !/^(none|0|false)$/i.test(m[1] || 'single');
+  return !!m && m[1] != null && !/^(none|0|false)$/i.test(m[1]);
 };
 function allBold(xml) {
   const runs = [...String(xml).matchAll(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g)]
@@ -343,7 +345,10 @@ export async function loadNotice(url) {
   const warnings = [];
   const paras = await paragraphs(url, { tables: true });
   flagUnknown(paras, warnings, 'Industry Notice');
-  noteInferred(paras, warnings, 'Industry Notice');
+  // The Industry Notice follows its document exactly (Jan 27 review): only a
+  // paragraph styled Heading 1 is a heading. A paragraph set bold by hand stays
+  // body copy, printed bold. The other documents still read bold as a heading.
+  const heads = b => isH1(b.style);
 
   let step = 0;
   const blocks = paras.map(b => {
